@@ -82,6 +82,16 @@ cd secret-bridge-mcp
 
 The executable is installed at `~/.local/bin/secret-bridge-mcp` unless `SECRET_BRIDGE_INSTALL_DIR` is set.
 
+#### Keep Keychain approvals across updates
+
+For the first signed install, give the installer a code-signing identity from your macOS Keychain. Use a Developer ID Application identity or a dedicated local Code Signing certificate created in Keychain Access → Certificate Assistant.
+
+```sh
+SECRET_BRIDGE_SIGNING_IDENTITY="SecretBridge Local Code Signing" ./scripts/install.sh
+```
+
+macOS may ask you to choose **Always Allow** again for items approved under an earlier ad-hoc build. Subsequent runs of `./scripts/install.sh` automatically reuse the installed signing identity and check that the update satisfies the same code requirement. Keep that identity in Keychain. If signing or verification fails, the installer keeps your existing executable.
+
 ### Windows PowerShell
 
 ```powershell

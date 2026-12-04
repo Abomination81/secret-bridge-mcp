@@ -5,7 +5,9 @@ use std::time::{Duration, Instant};
 use keyring::Entry;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use zeroize::{Zeroize, Zeroizing};
+#[cfg(not(target_os = "macos"))]
+use zeroize::Zeroize;
+use zeroize::Zeroizing;
 
 use crate::env_file::{EnvValue, resolve_env_path, validate_env_name, write_env_file};
 use crate::registry::{MAX_WORKSPACE_GRANTS, Registry, SecretRecord};
@@ -320,10 +322,8 @@ fn secret_request(
     if let Some(record) = &existing
         && !args.replace_existing
     {
-        let entry = keyring_entry(&record.id)?;
-        match entry.get_password() {
-            Ok(mut existing_value) => {
-                existing_value.zeroize();
+        match check_saved_credential(&record.id) {
+            Ok(()) => {
                 let workspace = workspace_id(config);
                 let record = if available_in_workspace(record, config) {
                     record.clone()
@@ -716,6 +716,26 @@ fn secret_delete(
 fn keyring_entry(secret_id: &str) -> Result<Entry, String> {
     Entry::new(SERVICE_NAME, secret_id)
         .map_err(|_| "could not access the operating-system credential store".to_string())
+}
+
+#[cfg(target_os = "macos")]
+fn check_saved_credential(secret_id: &str) -> keyring::Result<()> {
+    // Searching Keychain attributes verifies the item exists without asking to unlock its value.
+    if Entry::store_status().is_err() {
+        return Err(keyring::Error::NoDefaultStore);
+    }
+    let spec = std::collections::HashMap::from([("service", SERVICE_NAME), ("user", secret_id)]);
+    if keyring_core::Entry::search(&spec)?.is_empty() {
+        return Err(keyring::Error::NoEntry);
+    }
+    Ok(())
+}
+
+#[cfg(not(target_os = "macos"))]
+fn check_saved_credential(secret_id: &str) -> keyring::Result<()> {
+    let mut value = Entry::new(SERVICE_NAME, secret_id)?.get_password()?;
+    value.zeroize();
+    Ok(())
 }
 
 fn validate_text(

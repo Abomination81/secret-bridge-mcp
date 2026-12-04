@@ -32,6 +32,7 @@ windows-sys = { version = "0.61", features = ["Win32_Storage_FileSystem"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.6.2"
+keyring-core = "1.0.0"
 objc2 = "0.6.4"
 objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSString", "NSObject", "NSNotification", "NSArray", "NSProcessInfo"] }
 objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "block2", "NSAlert", "NSApplication", "NSBezierPath", "NSButton", "NSControl", "NSTextField", "NSSecureTextField", "NSText", "NSFont", "NSColor", "NSGradient", "NSImage", "NSImageView", "NSView", "NSWindow", "NSResponder", "NSCell", "NSPasteboard", "NSBox", "NSScrollView", "NSClipView", "NSFontDescriptor", "NSTextFieldCell", "NSLayoutConstraint", "NSMenu", "NSMenuItem", "NSParagraphStyle", "NSScroller", "NSScreen"] }
